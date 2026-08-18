@@ -1,0 +1,14 @@
+{
+  "ratings": 100836,
+  "users": 610,
+  "catalog_movies": 9742,
+  "rated_movies": 9724,
+  "rating_start": "1996-03-29",
+  "rating_end": "2018-09-24",
+  "mean_rating": 3.502,
+  "median_ratings_per_user": 70.5,
+  "single_active_day_users": 334,
+  "missing_tmdb_ids": 8,
+  "observation_window_days": 30,
+  "baseline_hold_rate_proxy": 0.2672
+}
