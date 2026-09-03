@@ -7,8 +7,14 @@
   "rating_end": "2018-09-24",
   "mean_rating": 3.502,
   "median_ratings_per_user": 70.5,
+  "mean_ratings_per_user": 165.3,
+  "top_decile_share_of_ratings": 0.4772,
   "single_active_day_users": 334,
   "missing_tmdb_ids": 8,
   "observation_window_days": 30,
-  "baseline_hold_rate_proxy": 0.2672
+  "baseline_hold_rate_proxy": 0.2672,
+  "early_mention_share": 0.768,
+  "reach_lift_genres": 19,
+  "reach_lift_correlation": -0.945,
+  "reach_lift_r_squared": 0.894
 }

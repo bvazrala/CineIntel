@@ -1,0 +1,3 @@
+model,predictors,holdout_auc,pseudo_r_squared
+controls only,8,0.8415637860082303,0.2661258963772337
+controls plus genre exposure,19,0.7905349794238684,0.28912576583709226

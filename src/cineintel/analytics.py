@@ -1,4 +1,4 @@
-from math import sqrt
+from math import ceil, sqrt
 
 import pandas as pd
 
@@ -10,6 +10,10 @@ def dataset_summary(data: MovieLensData, enriched: pd.DataFrame) -> dict[str, ob
         "active_day"
     ].nunique()
     user_rating_counts = enriched.groupby("userId").size()
+    decile_size = max(1, ceil(len(user_rating_counts) * 0.10))
+    top_decile_share = float(
+        user_rating_counts.nlargest(decile_size).sum() / user_rating_counts.sum()
+    )
     return {
         "ratings": int(len(enriched)),
         "users": int(enriched["userId"].nunique()),
@@ -19,6 +23,8 @@ def dataset_summary(data: MovieLensData, enriched: pd.DataFrame) -> dict[str, ob
         "rating_end": enriched["rated_at"].max().date().isoformat(),
         "mean_rating": round(float(enriched["rating"].mean()), 3),
         "median_ratings_per_user": round(float(user_rating_counts.median()), 1),
+        "mean_ratings_per_user": round(float(user_rating_counts.mean()), 1),
+        "top_decile_share_of_ratings": round(top_decile_share, 4),
         "single_active_day_users": int((active_days == 1).sum()),
         "missing_tmdb_ids": int(data.links["tmdbId"].isna().sum()),
     }
@@ -149,3 +155,53 @@ def _wilson_interval(successes: int, total: int, z: float = 1.96) -> tuple[float
     center = (rate + z**2 / (2 * total)) / denominator
     margin = z * sqrt((rate * (1 - rate) + z**2 / (4 * total)) / total) / denominator
     return center - margin, center + margin
+
+
+def early_mention_share(stage_summary: pd.DataFrame) -> float:
+    early = int(stage_summary["early_mentions"].sum())
+    later = int(stage_summary["later_mentions"].sum())
+    total = early + later
+    return float(early / total) if total else 0.0
+
+
+def genre_reach_lift_diagnostic(
+    retention: pd.DataFrame,
+    total_users: int,
+) -> tuple[pd.DataFrame, dict[str, float]]:
+    labelled = retention[retention["genre"] != "(no genres listed)"].copy()
+    if labelled.empty or total_users <= 0:
+        raise ValueError("reach diagnostic needs labelled genres and a positive user count")
+
+    labelled["reach_percent"] = labelled["exposed_users"] / total_users * 100
+    reach = labelled["reach_percent"]
+    lift = labelled["lift_vs_all_users_pp"]
+
+    variance = float(reach.var())
+    if variance == 0:
+        raise ValueError("reach shows no variation across genres")
+
+    slope = float(reach.cov(lift) / variance)
+    intercept = float(lift.mean() - slope * reach.mean())
+    correlation = float(reach.corr(lift))
+
+    labelled["predicted_lift_from_reach_pp"] = intercept + slope * reach
+    labelled["residual_lift_pp"] = lift - labelled["predicted_lift_from_reach_pp"]
+
+    columns = [
+        "genre",
+        "exposed_users",
+        "reach_percent",
+        "hold_rate_proxy",
+        "lift_vs_all_users_pp",
+        "predicted_lift_from_reach_pp",
+        "residual_lift_pp",
+    ]
+    result = labelled[columns].sort_values("reach_percent").reset_index(drop=True)
+    fit = {
+        "genres": int(len(labelled)),
+        "correlation": correlation,
+        "r_squared": correlation**2,
+        "slope_pp_per_reach_point": slope,
+        "intercept_pp": intercept,
+    }
+    return result, fit

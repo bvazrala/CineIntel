@@ -9,6 +9,8 @@ import matplotlib.pyplot as plt
 
 from cineintel.analytics import (
     dataset_summary,
+    early_mention_share,
+    genre_reach_lift_diagnostic,
     genre_retention_proxy,
     genre_stage_summary,
     genre_summary,
@@ -38,13 +40,19 @@ def run_eda(
     save_processed_ratings(enriched, processed_dir / "ratings_enriched.csv")
 
     retention, baseline = genre_retention_proxy(enriched, window_days)
+    stage_summary = genre_stage_summary(enriched, window_days)
+    reach_lift, reach_fit = genre_reach_lift_diagnostic(
+        retention,
+        int(enriched["userId"].nunique()),
+    )
     tables = {
         "genre_summary": genre_summary(enriched),
-        "genre_stage_summary": genre_stage_summary(enriched, window_days),
+        "genre_stage_summary": stage_summary,
         "genre_retention_proxy": retention,
         "movie_popularity": movie_popularity(enriched),
         "user_activity": user_activity(enriched),
         "yearly_activity": yearly_activity(enriched),
+        "genre_reach_lift_diagnostic": reach_lift,
     }
     for name, table in tables.items():
         table.to_csv(tables_dir / f"{name}.csv", index=False)
@@ -52,6 +60,10 @@ def run_eda(
     summary = dataset_summary(data, enriched)
     summary["observation_window_days"] = window_days
     summary["baseline_hold_rate_proxy"] = round(baseline, 4)
+    summary["early_mention_share"] = round(early_mention_share(stage_summary), 4)
+    summary["reach_lift_genres"] = reach_fit["genres"]
+    summary["reach_lift_correlation"] = round(reach_fit["correlation"], 3)
+    summary["reach_lift_r_squared"] = round(reach_fit["r_squared"], 3)
     (reports_dir / "eda_summary.json").write_text(
         json.dumps(summary, indent=2) + "\n",
         encoding="utf-8",
@@ -66,6 +78,7 @@ def run_eda(
         baseline,
         figures_dir / "genre_hold_rate_proxy.png",
     )
+    _plot_reach_vs_lift(reach_lift, reach_fit, figures_dir / "genre_reach_vs_lift.png")
     return summary
 
 
@@ -133,6 +146,52 @@ def _plot_retention_proxy(table: pd.DataFrame, baseline: float, output_path: Pat
         ylabel="",
     )
     ax.legend(frameon=False)
+    _finish_plot(fig, ax, output_path)
+
+
+def _plot_reach_vs_lift(
+    table: pd.DataFrame,
+    fit: dict[str, float],
+    output_path: Path,
+) -> None:
+    labelled = {"Film-Noir": (11, 2), "Documentary": (11, -12), "Drama": (-44, 12), "Comedy": (-46, -32)}
+    fig, ax = plt.subplots(figsize=(8, 5.2))
+    ax.scatter(table["reach_percent"], table["lift_vs_all_users_pp"], color="#6C5B7B", s=46, zorder=3)
+    ax.margins(x=0.10, y=0.16)
+
+    line_x = [table["reach_percent"].min(), table["reach_percent"].max()]
+    line_y = [fit["intercept_pp"] + fit["slope_pp_per_reach_point"] * value for value in line_x]
+    ax.plot(line_x, line_y, color="#C06C84", linewidth=1.8, zorder=2)
+    ax.axhline(0, color="#2F3542", linewidth=1, zorder=1)
+
+    for genre, offset in labelled.items():
+        match = table[table["genre"] == genre]
+        if match.empty:
+            continue
+        row = match.iloc[0]
+        ax.annotate(
+            genre.replace("-", " "),
+            (row["reach_percent"], row["lift_vs_all_users_pp"]),
+            textcoords="offset points",
+            xytext=offset,
+            fontsize=9,
+            color="#2F3542",
+        )
+
+    ax.set(
+        title="Genre reach against continued activity lift",
+        xlabel="Share of users exposed during the observation window (%)",
+        ylabel="Lift above the overall baseline (percentage points)",
+    )
+    ax.text(
+        0.5,
+        -0.20,
+        f"Descriptive genre level diagnostic across {fit['genres']} observations. Not a user level or causal model.",
+        transform=ax.transAxes,
+        ha="center",
+        fontsize=8.5,
+        color="#5A6472",
+    )
     _finish_plot(fig, ax, output_path)
 
 

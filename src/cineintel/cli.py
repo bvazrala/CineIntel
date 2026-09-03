@@ -15,6 +15,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     tmdb = commands.add_parser("tmdb", help="Enrich the most-rated movies with TMDB")
     tmdb.add_argument("--limit", type=int, default=10)
+
+    model = commands.add_parser("model", help="Fit the logistic activity models")
+    model.add_argument("--window-days", type=int, default=30)
+    model.add_argument("--test-size", type=float, default=0.25)
     return parser
 
 
@@ -34,6 +38,23 @@ def main(argv: list[str] | None = None) -> None:
             f"{summary['users']:,} users, {summary['catalog_movies']:,} movies"
         )
         print("Open reports/figures and reports/tables for the outputs")
+    elif args.command == "model":
+        from cineintel.modeling import run_activity_models
+
+        download_movielens()
+        result = run_activity_models(
+            window_days=args.window_days,
+            test_size=args.test_size,
+        )
+        comparison = result["comparison"]
+        for row in comparison.itertuples():
+            print(f"{row.model:30s} holdout AUC {row.holdout_auc:.3f}")
+        test = result["likelihood_ratio"]
+        print(
+            f"Genre exposure adds {test['degrees_of_freedom']} predictors, "
+            f"likelihood ratio p value {test['p_value']:.4f}"
+        )
+        print("Open reports/tables and reports/figures for the model outputs")
     elif args.command == "tmdb":
         from cineintel.tmdb import enrich_top_movies
 

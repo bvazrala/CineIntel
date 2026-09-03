@@ -1,0 +1,73 @@
+{
+  "train_users": 457,
+  "test_users": 153,
+  "controls": [
+    "early_ratings",
+    "early_active_days",
+    "early_recency_days",
+    "ratings_per_active_day",
+    "early_distinct_genres",
+    "early_mean_rating",
+    "early_rating_sd",
+    "single_session"
+  ],
+  "genres_modelled": [
+    "exposed_Animation",
+    "exposed_Children",
+    "exposed_Documentary",
+    "exposed_Fantasy",
+    "exposed_Film_Noir",
+    "exposed_Horror",
+    "exposed_IMAX",
+    "exposed_Musical",
+    "exposed_Mystery",
+    "exposed_War",
+    "exposed_Western"
+  ],
+  "dropped_predictors": [
+    {
+      "predictor": "exposed_Action",
+      "exposure_rate": 0.9869
+    },
+    {
+      "predictor": "exposed_Adventure",
+      "exposure_rate": 0.9885
+    },
+    {
+      "predictor": "exposed_Comedy",
+      "exposure_rate": 0.9984
+    },
+    {
+      "predictor": "exposed_Crime",
+      "exposure_rate": 0.982
+    },
+    {
+      "predictor": "exposed_Drama",
+      "exposure_rate": 0.9984
+    },
+    {
+      "predictor": "exposed_Romance",
+      "exposure_rate": 0.9869
+    },
+    {
+      "predictor": "exposed_Sci_Fi",
+      "exposure_rate": 0.9869
+    },
+    {
+      "predictor": "exposed_Thriller",
+      "exposure_rate": 0.9934
+    },
+    {
+      "predictor": "early_distinct_movies",
+      "reason": "linearly dependent on other predictors"
+    }
+  ],
+  "auc_controls_only": 0.8416,
+  "auc_with_genres": 0.7905,
+  "auc_gain": -0.051,
+  "likelihood_ratio": {
+    "statistic": 12.7984,
+    "degrees_of_freedom": 11,
+    "p_value": 0.3067
+  }
+}

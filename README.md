@@ -11,6 +11,7 @@ The current milestone uses MovieLens Latest Small to produce a reproducible expl
 - Produce summary tables and presentation-ready charts
 - Compare genre activity inside and after a 30-day observation window
 - Estimate a descriptive genre-level continued-activity proxy
+- Run a descriptive genre-level reach and lift diagnostic
 - Optionally fetch TMDB budget, revenue, popularity, release date, and runtime
 - Test all analytics with small local fixtures and no network calls
 
@@ -63,6 +64,8 @@ The result is saved to `data/processed/tmdb_movies.csv`. API credentials and dow
 
 The first rating timestamp for each user starts a 30-day observation window. A user is marked as active later if they record at least one rating after that window. Genre exposure is binary per user inside the observation window.
 
+The reach and lift diagnostic regresses each genre's lift above the baseline on the share of users exposed during the window. It covers the 19 labelled genres and excludes `(no genres listed)`. It reports a correlation, an R squared, and a residual lift per genre. It is a descriptive genre-level diagnostic across 19 observations, not a user-level model and not a causal estimate. Reach is mechanically bounded, because a genre exposed to almost every user sits close to the overall baseline by construction.
+
 The resulting hold rate is a descriptive proxy, not a cancellation rate or causal estimate. MovieLens records ratings rather than viewing or subscription activity, users may rate movies in batches, and the sample contains movie enthusiasts rather than a representative streaming subscriber base.
 
 ## Project structure
@@ -72,8 +75,8 @@ src/cineintel/       pipeline code
 tests/               offline tests
 data/raw/            downloaded MovieLens files
 data/processed/      joined data and TMDB output
-reports/tables/      EDA tables
-reports/figures/     EDA charts
+reports/tables/      EDA tables, including genre_reach_lift_diagnostic.csv
+reports/figures/     EDA charts, including genre_reach_vs_lift.png
 ```
 
 ## Data sources
