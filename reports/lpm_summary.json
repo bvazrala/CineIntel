@@ -1,0 +1,41 @@
+{
+  "users": 610,
+  "outcome_rate": 0.2967,
+  "genres_tested": 12,
+  "controls_used": 8,
+  "dropped_no_variance": [],
+  "dropped_collinear": [
+    "early_distinct_movies"
+  ],
+  "logit_pseudo_r2": 0.2899,
+  "lpm_r2": 0.3376,
+  "genre_block_lr_stat": 8.439,
+  "genre_block_lr_p": 0.75,
+  "genre_block_f_p": 0.4261,
+  "bonferroni_threshold": 0.00417,
+  "significant_genres_lpm": 0,
+  "significant_genres_logit": 0,
+  "sign_agreement": 1.0,
+  "coefficient_correlation": 0.994,
+  "max_abs_gap_pp": 1.011,
+  "lpm_fitted_outside_unit_interval": 0.0279,
+  "features_source": "/Users/balavazrala/Documents/GitHub/CineIntel/reports/tables/user_features.csv",
+  "outcome_column": "active_after_window",
+  "window_days": 30,
+  "reach_threshold": 0.985,
+  "genres_dropped_for_reach": [
+    "exposed_Action",
+    "exposed_Adventure",
+    "exposed_Comedy",
+    "exposed_Drama",
+    "exposed_Romance",
+    "exposed_Sci_Fi",
+    "exposed_Thriller"
+  ],
+  "auc_controls_cv": 0.8087,
+  "auc_full_cv": 0.7939,
+  "auc_delta_cv": -0.0148,
+  "auc_controls_holdout": 0.8416,
+  "auc_full_holdout": 0.7825,
+  "auc_delta_holdout": -0.0591
+}

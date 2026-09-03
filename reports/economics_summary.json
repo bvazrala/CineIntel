@@ -1,0 +1,35 @@
+{
+  "licensing_rate": 0.15,
+  "budget_usd": 100000000.0,
+  "cap": 0.25,
+  "genre_source": "movielens",
+  "coverage": {
+    "films_total": 9690,
+    "films_with_budget": 6393,
+    "film_coverage": 0.6598,
+    "attention_total": 100789.0,
+    "attention_with_budget": 93023.0,
+    "attention_coverage": 0.9229
+  },
+  "genres_ranked": 19,
+  "genres_eligible": 19,
+  "top_genre": "Film-Noir",
+  "top_3_genres": [
+    "Film-Noir",
+    "Documentary",
+    "Mystery"
+  ],
+  "bottom_genre": "IMAX",
+  "yield_spread_ratio": 9.55,
+  "attention_even": 437.4,
+  "attention_evidence_weighted": 621.5,
+  "top_yield_index": 388.4,
+  "bottom_yield_index": 40.7,
+  "lift_vs_even_pct": 42.1,
+  "panel_users": 610,
+  "projected_audience": 10000000,
+  "cost_per_1k_engagements_even_usd": 13945.61,
+  "cost_per_1k_engagements_evidence_usd": 9815.56,
+  "budget_released_usd": 29615414.0,
+  "ranking_stable_across_lambda": true
+}
